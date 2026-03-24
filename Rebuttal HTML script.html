@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rebuttal Tool</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    gap: 10px;
+    padding: 10px;
+    border-bottom: 1px solid #ccc;
+}
+
+input {
+    flex: 1;
+    padding: 8px;
+}
+
+/* MAIN */
+.main {
+    display: flex;
+    height: 100%;
+}
+
+/* LEFT PANEL (2 FIXED COLUMNS) */
+.sidebar {
+    width: 40%;
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* 2 columns */
+    gap: 6px;
+    padding: 10px;
+    overflow-y: auto;
+}
+
+/* CARDS */
+.item {
+    border: 1px solid #ccc;
+    padding: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    text-align: center;
+    border-radius: 6px;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.item:hover {
+    background: #f0f0f0;
+}
+
+.item.active {
+    background: #dbeafe;
+}
+
+/* RIGHT PANEL */
+.content {
+    width: 60%;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+}
+
+.script-title {
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.script-text {
+    white-space: pre-wrap;
+    border: 1px solid #ccc;
+    padding: 10px;
+    flex: 1;
+    overflow-y: auto;
+    background: #fafafa;
+}
+
+/* DARK MODE */
+.dark {
+    background: #1e1e1e;
+    color: white;
+}
+
+.dark .header { background:#2a2a2a; border-color:#444; }
+.dark input { background:#2a2a2a; color:white; border:1px solid #444; }
+.dark .item { background:#2a2a2a; color:white; border-color:#333; }
+.dark .item:hover { background:#333; }
+.dark .item.active { background:#444; }
+.dark .script-text { background:#2a2a2a; color:white; border-color:#444; }
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <input type="text" id="search" placeholder="Search rebuttals...">
+    <button id="darkToggle">🌙</button>
+</div>
+
+<div class="main">
+    <div class="sidebar" id="list"></div>
+
+    <div class="content">
+        <div class="script-title" id="title">Select a rebuttal</div>
+        <div class="script-text" id="text"></div>
+    </div>
+</div>
+
+<script>
+const cards = [
+["1. Are you Medicare? / Information about the Company",
+`1. I work for Senior Benefits, a company that works with the supplement side to Medicare and this is for the value-added benefits that you may be able to qualify for.
+
+2. We are not Medicare, or affiliated with the government. We are here to help see what additional benefits you may qualify for.`],
+
+["2. Is this a scam?",
+`I work with the supplement side to Medicare. (Name of Consumer) We are not a scam. I work with Senior Benefits, and this is just for the additional value-added benefits you may be able to qualify for. I’ll just need to ask you a few questions.`],
+
+["3. Are you going to change what I currently have?",
+`That is a GREAT question! Some benefits may require you to change your plan, but that is not always the case. I don't have that information but the licensed agent will be able to discuss that with you and let you know exactly what you are eligible for. No changes will be made without your permission.`],
+
+["4. What additional benefits?",
+`The value-added benefits include transportation, groceries, and coverage for out-of-pocket expenses just to name a few. You will be able to discuss this further with the licensed Medicare agent. I’ll just need to ask you a few questions and then I will connect you right away.`],
+
+["5. Why is the call being recorded?",
+`Our calls are recorded for training and quality purposes only.`],
+
+["6. Where are you located?",
+`Our headquarters is based in Thousand Oaks, California, with licensed agents located throughout the United States.`],
+
+["7. Are you a Licensed Agent?",
+`I am not the licensed agent. I am the verification specialist and what I do is verify the information and then connect you to a licensed agent to check if you qualify.`],
+
+["8. Why do you need my last name/my info?",
+`I just need your information so I can introduce you to a licensed agent in your area to avoid any corrections or misinformation. May I have your (first and last name) please?`],
+
+["9. Is this for a flex card/grocery card?",
+`It's great that you are interested in the (Flex) card. That is one of the many value-added benefits being offered. I can connect you to a licensed agent to learn more.
+
+
+Additional Benefits:
+-Dental Benefit
+-Fitness Programs
+-Flex Card
+-Grocery Allowance Card
+-Hearing Benefit
+-Over-The-Counter (OTC) Allowance Card
+-Part B Giveback Benefit-Social Security Increase
+-Transportation Benefit
+-Utilities Allowance Card
+-Vision Benefit`],
+
+["10. I’m interested in this specific benefit / allowance card",
+`The (allowance card) is an amazing opportunity that may be included in Medicare plans in your area. I will be happy to get you over to a licensed agent to see if you qualify.
+
+
+Additional Benefits:
+-Dental Benefit
+-Fitness Programs
+-Flex Card
+-Grocery Allowance Card
+-Hearing Benefit
+-Over-The-Counter (OTC) Allowance Card
+-Part B Giveback Benefit-Social Security Increase
+-Transportation Benefit
+-Utilities Allowance Card
+-Vision Benefit`],
+
+["11. I’m interested in the denture benefit / dental plan",
+`The denture benefits are an amazing opportunity that may be included in the Medicare plan in your area. I will be happy to get you over to a licensed agent to see if you qualify.`],
+
+["12. Not Interested",
+`I understand, however I would not want you to miss out on possible value-added benefits such as transportation, groceries, and coverage for out-of-pocket expenses. I just need to ask you a couple of questions and then I will connect you to a licensed agent right away.`],
+
+["13. I already have Medicare / other insurance",
+`That’s good to hear. There are still great benefits that you may be able to receive and our licensed agent will be able to review and discuss that with you.`],
+
+["14. Why do I need to talk to a licensed agent?",
+`The licensed agent will discuss the value-added benefits that you may qualify for since these benefits are tied to a Medicare plan. If you have further questions they will be able to answer them.`],
+
+["15. You are the one who called me",
+`I understand. This is regarding the value-added benefits that you may qualify for which are tied to a Medicare plan.  (continue with the script..)`],
+
+["16. I already did this / Why are you asking again?",
+`We do value your time (Consumer name). I'm just asking again to make sure there are no corrections or misinformation. After this I will connect you to an advisor in your area so you can check these additional benefits right away.`],
+
+["17. How do I qualify?",
+`I'll ask you a few questions and then connect you to a licensed agent in your area right away to help review these benefits and check if you qualify.`],
+
+["18. Can you mail me the information?",
+`I'll just need to ask you these few questions and after that the licensed Medicare agent will be able to explain and discuss everything further with you.`],
+
+["19. Consumer confused or irritated after transfer",
+`I do apologize for that. Since you are here with me, I'll do my best to help get you connected to a licensed Medicare specialist so they can address your questions and help you learn more about these benefits Okay?  (continue with the script..)`],
+
+["20. Am I getting calls everyday for this?",
+`Oh no. I'll just need to ask you a few questions and once I connect you to one of the licensed agents they will check if you qualify for these benefits.`],
+
+["21. Cost, time, or other concerns",
+`That is a great question, (name of consumer) I am not licensed, and I don’t have that information. Once I connect you with the licensed agent they will provide those details. I'll just need to ask a few questions and connect you right away.`],
+
+["22. Is this about Medicare Advantage?",
+`This is about the value-added benefits that you may be eligible for. I'll just need to ask you a few questions and then connect you to the licensed agent right away.`],
+
+["23. I got disconnected from someone",
+`I will not be able to transfer you to the same licensed agent, but since I have you on the line today I can confirm some information and connect you to a licensed agent so you can continue the process.`],
+
+["24. What is Medicaid and why are you asking?",
+`Medicaid is a government program that provides free or low-cost health coverage to people with low income or certain disabilities. We ask about your Medicaid status to help determine if additional benefits may be available for you.`],
+
+["25. Are you trying to sell me insurance?",
+`1. I'm not a licensed agent, I'm not trying to sell you anything. My role is just to ask a few questions to see if you're interested in learning more about the value-added benefits through Medicare Advantage. If you are I can connect you with a licensed agent who can go over details - only if you are interested. 
+
+2. No, I'm not a salesperson - I'm just helping folks check if they may be eligible for extra Medicare Advantage benefits. If it's a fit. we'll connect you to someone licensed who can explain everything.
+
+3. I'm not selling anything, I am not licensed. This is about the value-added benefits that you may be eligible for. I'll just need to ask you a few questions and then I will connect you to a licensed agent who can discuss the best options/prices for you.`],
+
+["26. TRANSFERRING: Set a proper expectation", `You may hear some background music, ringing, or a disclaimer but I will stay on the line with you the entire time!
+
+If you have any questions or further clarifications, don’t hesitate to ask the licensed agent, they will be very happy to assist you!
+
+                                           Listen attentively, if Select Quote or Smart Match - COLD TRANSFER - NO HANDOFF`]
+];
+
+const list = document.getElementById("list");
+const title = document.getElementById("title");
+const text = document.getElementById("text");
+
+function render(filter="") {
+    list.innerHTML = "";
+
+    const filtered = cards.filter(c =>
+        c[0].toLowerCase().includes(filter.toLowerCase())
+    );
+
+    const col1 = filtered.slice(0, 13);
+    const col2 = filtered.slice(13, 26);
+
+    const max = Math.max(col1.length, col2.length);
+
+    for (let i = 0; i < max; i++) {
+        [col1[i], col2[i]].forEach(card => {
+            if (!card) {
+                const empty = document.createElement("div");
+                list.appendChild(empty);
+                return;
+            }
+
+            const div = document.createElement("div");
+            div.className = "item";
+            div.textContent = card[0];
+
+            div.onclick = () => {
+                document.querySelectorAll(".item").forEach(i=>i.classList.remove("active"));
+                div.classList.add("active");
+                title.textContent = card[0];
+                text.textContent = card[1];
+                localStorage.setItem("lastCard", card[0]);
+            };
+
+            list.appendChild(div);
+        });
+    }
+}
+
+/* SEARCH */
+document.getElementById("search").addEventListener("input", e => {
+    render(e.target.value);
+});
+
+/* DARK MODE */
+document.getElementById("darkToggle").onclick = () => {
+    document.body.classList.toggle("dark");
+    localStorage.setItem("darkMode", document.body.classList.contains("dark"));
+};
+
+if (localStorage.getItem("darkMode") === "true") {
+    document.body.classList.add("dark");
+}
+
+render();
+</script>
+
+</body>
+</html>
